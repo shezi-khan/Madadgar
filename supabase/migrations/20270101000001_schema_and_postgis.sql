@@ -2,8 +2,8 @@
 -- MADADGAR MVP — Migration 01: Core Schema, Constraints, PostGIS & Indexes
 -- ============================================================================
 
-create extension if not exists pgcrypto;
-create extension if not exists postgis;
+create extension if not exists pgcrypto with schema extensions;
+create extension if not exists postgis with schema extensions;
 
 create schema if not exists app_private;
 
@@ -69,7 +69,7 @@ create table if not exists public.provider_profiles (
   service_radius_km numeric(6, 2) not null default 10 check (service_radius_km > 0 and service_radius_km <= 100),
   latitude double precision check (latitude is null or (latitude >= -90 and latitude <= 90)),
   longitude double precision check (longitude is null or (longitude >= -180 and longitude <= 180)),
-  location geography(Point, 4326),
+  location extensions.geography(Point, 4326),
   availability_status text not null default 'available' check (availability_status in ('available', 'busy', 'unavailable')),
   availability_updated_at timestamptz not null default now(),
   approval_status text not null default 'pending' check (approval_status in ('pending', 'approved', 'rejected', 'suspended')),
@@ -94,7 +94,7 @@ create table if not exists public.provider_service_areas (
   nearby_landmark text,
   latitude double precision check (latitude is null or (latitude >= -90 and latitude <= 90)),
   longitude double precision check (longitude is null or (longitude >= -180 and longitude <= 180)),
-  location geography(Point, 4326),
+  location extensions.geography(Point, 4326),
   service_radius_km numeric(6, 2) not null default 10 check (service_radius_km > 0 and service_radius_km <= 100),
   is_primary boolean not null default false,
   created_at timestamptz not null default now(),
@@ -129,7 +129,7 @@ create table if not exists public.service_requests (
   locality text not null,
   latitude double precision check (latitude is null or (latitude >= -90 and latitude <= 90)),
   longitude double precision check (longitude is null or (longitude >= -180 and longitude <= 180)),
-  location geography(Point, 4326),
+  location extensions.geography(Point, 4326),
   preferred_date date,
   preferred_time text,
   status text not null default 'pending' check (
